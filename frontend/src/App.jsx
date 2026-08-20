@@ -177,7 +177,7 @@ export default function App() {
   };
 
   return (
-    <div className={`flex flex-col h-[100dvh] h-screen w-screen overflow-hidden font-sans antialiased transition-colors ${
+    <div className={`flex flex-col h-screen w-screen overflow-hidden font-sans antialiased transition-colors ${
       theme === 'dark' ? 'bg-[#18181B] text-zinc-100' : 'bg-[#FAFAFA] text-slate-900'
     }`}>
       {/* Header */}
