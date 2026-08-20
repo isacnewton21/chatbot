@@ -50,67 +50,67 @@ export default function ChatWindow({
   ];
 
   return (
-    <div className={`flex-1 flex flex-col h-full relative overflow-hidden transition-colors ${
+    <div className={`flex-1 flex flex-col h-full overflow-hidden relative transition-colors ${
       isDark ? 'bg-[#18181B]' : 'bg-white'
     }`}>
       {/* Guest Mode Info Alert (Subtle Top Banner) */}
       {!currentUser && (
-        <div className={`px-4 py-2 flex items-center justify-between text-xs transition-colors border-b ${
+        <div className={`px-3 py-1.5 shrink-0 flex items-center justify-between text-[11px] sm:text-xs transition-colors border-b ${
           isDark
             ? 'bg-zinc-900 border-zinc-800 text-zinc-400'
             : 'bg-slate-50 border-slate-200/80 text-slate-600'
         }`}>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 truncate">
             <Info className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-zinc-400' : 'text-slate-500'}`} />
-            <span>Guest session • Conversations are stored temporarily</span>
+            <span className="truncate">Guest mode • Messages are temporary</span>
           </div>
           <button
             onClick={onOpenAuth}
-            className={`font-semibold hover:underline ml-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
+            className={`font-semibold hover:underline ml-2 shrink-0 ${isDark ? 'text-white' : 'text-slate-900'}`}
           >
-            Sign in to save
+            Sign in
           </button>
         </div>
       )}
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar">
-        <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 sm:py-6 custom-scrollbar">
+        <div className="max-w-3xl mx-auto space-y-4">
           {messages.length === 0 ? (
-            <div className="py-16 flex flex-col items-center justify-center text-center">
+            <div className="py-4 sm:py-12 flex flex-col items-center justify-center text-center">
               {/* Minimalist Hero Icon */}
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 border ${
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mb-2.5 sm:mb-3.5 border ${
                 isDark ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200 shadow-xs'
               }`}>
-                <Headphones className="w-5 h-5 text-emerald-600" />
+                <Headphones className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
               </div>
 
               {/* Clean Greeting */}
-              <h2 className={`text-xl font-bold tracking-tight mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h2 className={`text-lg sm:text-xl font-bold tracking-tight mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 {currentUser?.user?.name ? `Hello, ${currentUser.user.name} 👋` : 'Customer Support'}
               </h2>
-              <p className={`text-xs max-w-sm mb-8 ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
+              <p className={`text-xs max-w-sm mb-4 sm:mb-6 ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
                 How can we assist you today?
               </p>
 
-              {/* Minimalist Prompts Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
+              {/* Minimalist Prompts Grid (Compact on mobile) */}
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full max-w-lg">
                 {samplePrompts.map((prompt, idx) => (
                   <button
                     key={idx}
                     onClick={() => onSendMessage(prompt.text)}
-                    className={`p-3.5 rounded-xl text-left transition text-xs border group ${
+                    className={`p-2.5 sm:p-3.5 rounded-xl text-left transition text-xs border group ${
                       isDark
                         ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 hover:border-zinc-700'
                         : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
                     }`}
                   >
-                    <p className={`font-semibold transition ${
+                    <p className={`font-semibold text-[11px] sm:text-xs truncate transition ${
                       isDark ? 'text-zinc-200 group-hover:text-white' : 'text-slate-800 group-hover:text-slate-900'
                     }`}>
                       {prompt.title}
                     </p>
-                    <p className={`text-[11px] mt-0.5 truncate ${
+                    <p className={`text-[10px] sm:text-[11px] mt-0.5 truncate ${
                       isDark ? 'text-zinc-400' : 'text-slate-500'
                     }`}>
                       {prompt.text}
@@ -126,20 +126,20 @@ export default function ChatWindow({
                 return (
                   <div
                     key={index}
-                    className={`flex items-start space-x-3 ${
+                    className={`flex items-start space-x-2.5 sm:space-x-3 ${
                       isUser ? 'justify-end' : 'justify-start'
                     }`}
                   >
                     {!isUser && (
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
+                      <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
                         isDark ? 'bg-zinc-800 border-zinc-700 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-700 shadow-xs'
                       }`}>
-                        <Headphones className="w-3.5 h-3.5" />
+                        <Headphones className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </div>
                     )}
 
                     <div
-                      className={`relative group max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+                      className={`relative group max-w-[85%] sm:max-w-[75%] rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm leading-relaxed ${
                         isUser
                           ? isDark
                             ? 'bg-zinc-800 text-white rounded-tr-xs border border-zinc-700'
@@ -151,7 +151,7 @@ export default function ChatWindow({
                     >
                       <p className="whitespace-pre-wrap">{msg.message}</p>
 
-                      <div className={`flex items-center justify-between mt-2 pt-1 text-[10px] ${
+                      <div className={`flex items-center justify-between mt-1.5 pt-1 text-[10px] ${
                         isUser
                           ? isDark ? 'text-zinc-400' : 'text-slate-400'
                           : isDark ? 'text-zinc-500' : 'text-slate-400'
@@ -170,7 +170,7 @@ export default function ChatWindow({
                             <button
                               onClick={() => handleCopy(msg.message, index)}
                               title="Copy answer"
-                              className={`opacity-0 group-hover:opacity-100 p-0.5 rounded transition ${
+                              className={`p-0.5 rounded transition ${
                                 isDark ? 'text-zinc-400 hover:text-white' : 'text-slate-400 hover:text-slate-800 hover:bg-slate-200/60'
                               }`}
                             >
@@ -186,10 +186,10 @@ export default function ChatWindow({
                     </div>
 
                     {isUser && (
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                      <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                         isDark ? 'bg-zinc-700 text-zinc-200' : 'bg-slate-200 text-slate-800'
                       }`}>
-                        {currentUser?.user?.name ? currentUser.user.name[0]?.toUpperCase() : <User className="w-3.5 h-3.5" />}
+                        {currentUser?.user?.name ? currentUser.user.name[0]?.toUpperCase() : <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
                       </div>
                     )}
                   </div>
@@ -198,13 +198,13 @@ export default function ChatWindow({
 
               {/* Typing Indicator */}
               {loading && (
-                <div className="flex items-start space-x-3">
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
+                <div className="flex items-start space-x-2.5 sm:space-x-3">
+                  <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
                     isDark ? 'bg-zinc-800 border-zinc-700 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                   }`}>
-                    <Headphones className="w-3.5 h-3.5" />
+                    <Headphones className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </div>
-                  <div className={`rounded-2xl rounded-tl-xs px-4 py-3 flex items-center space-x-1.5 border ${
+                  <div className={`rounded-2xl rounded-tl-xs px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center space-x-1.5 border ${
                     isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-[#F8FAFC] border-slate-200'
                   }`}>
                     <span className={`w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.3s] ${isDark ? 'bg-zinc-400' : 'bg-slate-400'}`} />
@@ -220,14 +220,14 @@ export default function ChatWindow({
         </div>
       </div>
 
-      {/* Clean Bottom Input Box (No clutter disclaimer) */}
-      <div className={`p-4 border-t transition-colors ${
-        isDark ? 'bg-[#18181B] border-zinc-800' : 'bg-white border-slate-200/80'
+      {/* Pinned Bottom Input Box (Always Visible on Mobile) */}
+      <div className={`p-2.5 sm:p-4 shrink-0 border-t transition-colors ${
+        isDark ? 'bg-[#18181B] border-zinc-800' : 'bg-white border-slate-200/80 shadow-[0_-1px_3px_rgba(0,0,0,0.02)]'
       }`}>
         <div className="max-w-3xl mx-auto">
           <form
             onSubmit={handleSubmit}
-            className={`relative flex items-center rounded-2xl px-4 py-2 border transition ${
+            className={`relative flex items-center rounded-2xl px-3.5 py-1.5 sm:px-4 sm:py-2 border transition ${
               isDark
                 ? 'bg-zinc-900 border-zinc-700 focus-within:border-zinc-500'
                 : 'bg-[#F8FAFC] border-slate-300 focus-within:border-slate-500 focus-within:bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
@@ -238,8 +238,8 @@ export default function ChatWindow({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask Customer Support a question..."
-              className={`flex-1 bg-transparent border-0 text-xs sm:text-sm focus:outline-none py-1.5 ${
+              placeholder="Ask a question..."
+              className={`flex-1 bg-transparent border-0 text-xs sm:text-sm focus:outline-none py-1 sm:py-1.5 ${
                 isDark ? 'text-white placeholder-zinc-500' : 'text-slate-900 placeholder-slate-400'
               }`}
             />
@@ -247,13 +247,13 @@ export default function ChatWindow({
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition shrink-0 ml-2 ${
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition shrink-0 ml-2 ${
                 isDark
                   ? 'bg-white text-black hover:bg-zinc-200 disabled:bg-zinc-800 disabled:text-zinc-600'
                   : 'bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400'
               } disabled:cursor-not-allowed`}
             >
-              <ArrowUp className="w-4 h-4 stroke-[2.5]" />
+              <ArrowUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
             </button>
           </form>
         </div>
