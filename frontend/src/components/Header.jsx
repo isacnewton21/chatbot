@@ -1,16 +1,7 @@
+import React from 'react';
 import { Headphones, Shield, LogOut, LogIn, LayoutDashboard, MessageSquare, PanelLeft, Sun, Moon } from 'lucide-react';
 
-export default function Header({
-  currentUser,
-  onOpenAuth,
-  onLogout,
-  currentView,
-  setView,
-  toggleSidebar,
-  isSidebarOpen,
-  theme,
-  toggleTheme,
-}) {
+export default function Header({ currentUser, onOpenAuth, onLogout, currentView, setView, toggleSidebar, isSidebarOpen, theme, toggleTheme }) {
   const isDark = theme === 'dark';
 
   return (
@@ -18,32 +9,31 @@ export default function Header({
       isDark ? 'bg-[#18181B] border-[#27272A] text-zinc-100' : 'bg-white border-slate-200/90 text-slate-900'
     }`}>
       {/* Left: Sidebar toggle + App Name */}
-      <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+      <div className="flex items-center space-x-2 sm:space-x-3 truncate">
         {toggleSidebar && (
           <button
             onClick={toggleSidebar}
-            title={isSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-            aria-label="Toggle sidebar"
-            className={`p-1.5 sm:p-2 rounded-lg transition shrink-0 ${
+            title={isSidebarOpen ? 'Toggle sidebar' : 'Open sidebar'}
+            className={`p-1.5 rounded-lg transition shrink-0 ${
               isDark ? 'text-zinc-400 hover:text-white hover:bg-[#27272A]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <PanelLeft className="w-4 h-4" />
+            <PanelLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         )}
 
         <div
           onClick={() => setView('chat')}
-          className="flex items-center space-x-2 cursor-pointer group min-w-0"
+          className="flex items-center space-x-2 sm:space-x-2.5 cursor-pointer group truncate"
         >
           <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
             <Headphones className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="flex items-center space-x-1.5 min-w-0">
+          <div className="flex items-center space-x-1.5 truncate">
             <span className="text-xs sm:text-sm font-semibold tracking-tight truncate">
               Customer Support
             </span>
-            <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md border hidden md:inline-block shrink-0 ${
+            <span className={`hidden sm:inline-block text-[10px] font-medium px-2 py-0.5 rounded-md border ${
               isDark ? 'bg-zinc-800 text-zinc-400 border-zinc-700' : 'bg-slate-100 text-slate-600 border-slate-200'
             }`}>
               AI Assistant
@@ -58,7 +48,7 @@ export default function Header({
         <button
           onClick={toggleTheme}
           title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          className={`p-1.5 sm:p-2 rounded-lg transition border ${
+          className={`p-1.5 rounded-lg transition border ${
             isDark
               ? 'bg-zinc-800 border-zinc-700 text-amber-400 hover:bg-zinc-700'
               : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -84,7 +74,7 @@ export default function Header({
             ) : (
               <>
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Admin</span>
+                <span className="hidden sm:inline">Admin Portal</span>
               </>
             )}
           </button>
@@ -92,14 +82,14 @@ export default function Header({
 
         {currentUser ? (
           <div className={`flex items-center space-x-1.5 sm:space-x-2 pl-1.5 sm:pl-2 border-l ${isDark ? 'border-zinc-800' : 'border-slate-200'}`}>
-            <div className={`flex items-center space-x-1.5 sm:space-x-2 px-2 sm:px-2.5 py-1 rounded-lg border ${
+            <div className={`flex items-center space-x-1.5 px-2 py-1 rounded-lg border ${
               isDark ? 'bg-zinc-800/80 border-zinc-700' : 'bg-slate-100 border-slate-200/80'
             }`}>
               <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
-                {currentUser.role === 'admin' ? <Shield className="w-3 h-3" /> : currentUser.user?.name?.[0]?.toUpperCase() || 'U'}
+                {currentUser.role === 'admin' ? <Shield className="w-3 h-3" /> : currentUser.user.name[0]?.toUpperCase()}
               </div>
-              <span className={`text-xs font-semibold max-w-[60px] sm:max-w-[120px] truncate hidden xs:inline-block ${isDark ? 'text-zinc-200' : 'text-slate-800'}`}>
-                {currentUser.user?.name}
+              <span className={`text-xs font-semibold max-w-[80px] sm:max-w-[120px] truncate ${isDark ? 'text-zinc-200' : 'text-slate-800'}`}>
+                {currentUser.user.name}
               </span>
             </div>
             <button
@@ -114,12 +104,9 @@ export default function Header({
           </div>
         ) : (
           <div className="flex items-center space-x-1.5 sm:space-x-2">
-            <span className={`text-xs font-medium hidden md:inline-block ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
-              Guest Mode
-            </span>
             <button
               onClick={onOpenAuth}
-              className={`text-xs font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
+              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
                 isDark
                   ? 'bg-zinc-100 hover:bg-white text-zinc-900'
                   : 'bg-slate-900 hover:bg-slate-800 text-white'

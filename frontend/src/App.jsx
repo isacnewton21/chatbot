@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import ChatWindow from './components/ChatWindow';
 import AdminPanel from './components/AdminPanel';
+import AdminLogin from './components/AdminLogin';
 import AuthModal from './components/AuthModal';
 import { chatApi, conversationApi } from './api';
 
@@ -13,31 +14,53 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [view, setView] = useState('chat'); // 'chat' | 'admin'
+  const [theme, setTheme] = useState('light'); // 'light' | 'dark'
+
+  // Responsive Sidebar Initial State: Open on desktop, closed on mobile
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth >= 768;
-    }
-    return true;
+    return typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
   });
-  const [theme, setTheme] = useState('light'); // 'light' (default) | 'dark'
+
+  // Path-based URL routing (/ and /admin)
+  const [view, setView] = useState(() => {
+    return window.location.pathname.startsWith('/admin') ? 'admin' : 'chat';
+  });
+
+  const navigateTo = (newView) => {
+    setView(newView);
+    const newPath = newView === 'admin' ? '/admin' : '/';
+    if (window.location.pathname !== newPath) {
+      window.history.pushState({}, '', newPath);
+    }
+  };
+
+  // Listen to browser Back / Forward buttons & window resize
+  useEffect(() => {
+    const handlePopState = () => {
+      if (window.location.pathname.startsWith('/admin')) {
+        setView('admin');
+      } else {
+        setView('chat');
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsSidebarOpen(true);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
-
-  // Close sidebar on small screen resize
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setIsSidebarOpen(false);
-      } else {
-        setIsSidebarOpen(true);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Load User Session from localStorage on startup
   useEffect(() => {
@@ -54,7 +77,7 @@ export default function App() {
   }, []);
 
   // Fetch Conversations if user is logged in
-  const loadConversations = useCallback(async () => {
+  const loadConversations = async () => {
     if (!currentUser || currentUser.role !== 'user') return;
     try {
       const res = await conversationApi.getConversations();
@@ -62,7 +85,7 @@ export default function App() {
     } catch (err) {
       console.error('Failed to load conversations:', err);
     }
-  }, [currentUser]);
+  };
 
   useEffect(() => {
     if (currentUser?.role === 'user') {
@@ -71,14 +94,11 @@ export default function App() {
       setConversations([]);
       setCurrentConversationId(null);
     }
-  }, [currentUser, loadConversations]);
+  }, [currentUser]);
 
   // Load Messages when switching conversations
   const handleSelectConversation = async (convId) => {
     setCurrentConversationId(convId);
-    if (window.innerWidth < 768) {
-      setIsSidebarOpen(false);
-    }
     setLoading(true);
     try {
       const res = await conversationApi.getMessages(convId);
@@ -94,9 +114,6 @@ export default function App() {
   const handleNewChat = () => {
     setCurrentConversationId(null);
     setMessages([]);
-    if (window.innerWidth < 768) {
-      setIsSidebarOpen(false);
-    }
   };
 
   // Delete Conversation
@@ -131,7 +148,7 @@ export default function App() {
         }
         loadConversations();
       }
-    } catch {
+    } catch (err) {
       const errMsg = {
         sender: 'bot',
         message: 'Unable to connect to Customer Support server. Please check your backend connection.',
@@ -146,7 +163,7 @@ export default function App() {
   const handleAuthSuccess = (userData) => {
     setCurrentUser(userData);
     if (userData.role === 'admin') {
-      setView('admin');
+      navigateTo('admin');
     }
   };
 
@@ -156,12 +173,12 @@ export default function App() {
     setCurrentUser(null);
     setCurrentConversationId(null);
     setMessages([]);
-    setView('chat');
+    navigateTo('chat');
   };
 
   return (
-    <div className={`flex flex-col h-dvh w-screen overflow-hidden font-sans antialiased transition-colors ${
-      theme === 'dark' ? 'bg-[#212121] text-white' : 'bg-[#FAFAFA] text-slate-900'
+    <div className={`flex flex-col h-screen w-screen overflow-hidden font-sans antialiased transition-colors ${
+      theme === 'dark' ? 'bg-[#18181B] text-zinc-100' : 'bg-[#FAFAFA] text-slate-900'
     }`}>
       {/* Header */}
       <Header
@@ -169,7 +186,7 @@ export default function App() {
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onLogout={handleLogout}
         currentView={view}
-        setView={setView}
+        setView={navigateTo}
         toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         isSidebarOpen={isSidebarOpen}
         theme={theme}
@@ -178,35 +195,32 @@ export default function App() {
 
       {/* Body Area */}
       <div className="flex flex-1 overflow-hidden relative">
-        {view === 'admin' && currentUser?.role === 'admin' ? (
-          <AdminPanel theme={theme} />
-        ) : (
-          <>
-            {/* Mobile Backdrop */}
-            {isSidebarOpen && (
-              <div
-                onClick={() => setIsSidebarOpen(false)}
-                className="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 md:hidden transition-opacity"
-                aria-hidden="true"
-              />
-            )}
-
-            <Sidebar
-              isOpen={isSidebarOpen}
-              onClose={() => setIsSidebarOpen(false)}
-              conversations={conversations}
-              currentConversationId={currentConversationId}
-              onSelectConversation={handleSelectConversation}
-              onNewChat={handleNewChat}
-              onDeleteConversation={handleDeleteConversation}
-              currentUser={currentUser}
-              onOpenAuth={() => {
-                setIsAuthModalOpen(true);
-                if (window.innerWidth < 768) setIsSidebarOpen(false);
-              }}
+        {view === 'admin' ? (
+          currentUser?.role === 'admin' ? (
+            <AdminPanel theme={theme} />
+          ) : (
+            <AdminLogin
+              onAuthSuccess={handleAuthSuccess}
+              onBackToChat={() => navigateTo('chat')}
               theme={theme}
             />
-
+          )
+        ) : (
+          <>
+            {isSidebarOpen && (
+              <Sidebar
+                conversations={conversations}
+                currentConversationId={currentConversationId}
+                onSelectConversation={handleSelectConversation}
+                onNewChat={handleNewChat}
+                onDeleteConversation={handleDeleteConversation}
+                currentUser={currentUser}
+                onOpenAuth={() => setIsAuthModalOpen(true)}
+                onOpenAdmin={() => navigateTo('admin')}
+                theme={theme}
+                onCloseMobile={() => setIsSidebarOpen(false)}
+              />
+            )}
             <ChatWindow
               messages={messages}
               onSendMessage={handleSendMessage}
@@ -219,7 +233,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Auth Modal */}
+      {/* Public User Auth Modal */}
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}

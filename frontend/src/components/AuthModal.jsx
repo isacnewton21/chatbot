@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { X, Lock, Mail, User, Shield, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Lock, Mail, User, AlertCircle, Loader2 } from 'lucide-react';
 import { authApi } from '../api';
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
   const isDark = theme === 'dark';
-  const [tab, setTab] = useState('login'); // 'login' | 'register' | 'admin'
+  const [tab, setTab] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,8 +24,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
         res = await authApi.login(email, password);
       } else if (tab === 'register') {
         res = await authApi.register(name, email, password);
-      } else if (tab === 'admin') {
-        res = await authApi.adminLogin(email, password);
       }
 
       const { access_token, role, user } = res.data;
@@ -35,15 +33,15 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
       onAuthSuccess({ role, user, token: access_token });
       onClose();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Authentication failed. Please check credentials.');
+      setError(err.response?.data?.detail || 'Authentication failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className={`border rounded-2xl w-full max-w-sm p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto transition-all ${
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className={`border rounded-2xl w-full max-w-sm p-6 shadow-2xl relative transition-all ${
         isDark ? 'bg-[#1E1E1E] border-[#333333]' : 'bg-white border-slate-200'
       }`}>
         {/* Close Button */}
@@ -61,22 +59,20 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-2 border ${
             isDark ? 'bg-[#2A2A2A] border-[#383838] text-white' : 'bg-slate-100 border-slate-200 text-slate-800'
           }`}>
-            {tab === 'admin' ? <Shield className="w-5 h-5 text-emerald-600" /> : <Lock className="w-5 h-5 text-slate-700" />}
+            <Lock className="w-4 h-4 text-slate-700" />
           </div>
           <h2 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {tab === 'login' && 'Sign in to Account'}
-            {tab === 'register' && 'Create an Account'}
-            {tab === 'admin' && 'Admin Portal Access'}
+            {tab === 'login' ? 'Sign in to Account' : 'Create an Account'}
           </h2>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-neutral-400' : 'text-slate-500'}`}>
-            {tab === 'login' && 'Save and resume your conversations'}
-            {tab === 'register' && 'Create an account to retain chat history'}
-            {tab === 'admin' && 'admin@chatbot.com / admin123'}
+            {tab === 'login'
+              ? 'Save and resume your support conversations'
+              : 'Create an account to retain chat history across devices'}
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className={`grid grid-cols-3 p-1 rounded-xl mb-4 border text-xs font-semibold ${
+        {/* 2 Tabs: User login & Register only */}
+        <div className={`grid grid-cols-2 p-1 rounded-xl mb-4 border text-xs font-semibold ${
           isDark ? 'bg-[#141414] border-[#2E2E2E]' : 'bg-slate-100 border-slate-200'
         }`}>
           <button
@@ -88,7 +84,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
                 : isDark ? 'text-neutral-400 hover:text-neutral-200' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            User login
+            User Login
           </button>
           <button
             type="button"
@@ -100,17 +96,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
             }`}
           >
             Register
-          </button>
-          <button
-            type="button"
-            onClick={() => { setTab('admin'); setError(''); }}
-            className={`py-1.5 rounded-lg transition ${
-              tab === 'admin'
-                ? isDark ? 'bg-[#2A2A2A] text-white shadow-xs' : 'bg-white text-slate-900 shadow-xs'
-                : isDark ? 'text-neutral-400 hover:text-neutral-200' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Admin
           </button>
         </div>
 
@@ -154,7 +139,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={tab === 'admin' ? 'admin@chatbot.com' : 'user@example.com'}
+                placeholder="user@example.com"
                 className={`w-full border rounded-lg pl-9 pr-3 py-2 text-xs focus:outline-none ${
                   isDark
                     ? 'bg-[#141414] border-[#333333] text-white placeholder-neutral-500 focus:border-neutral-400'
@@ -198,7 +183,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }) {
                 <span>Please wait...</span>
               </>
             ) : (
-              <span>{tab === 'login' ? 'Continue' : tab === 'register' ? 'Sign up' : 'Access Admin'}</span>
+              <span>{tab === 'login' ? 'Continue' : 'Create Account'}</span>
             )}
           </button>
         </form>
