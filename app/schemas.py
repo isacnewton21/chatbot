@@ -107,7 +107,19 @@ class KnowledgeResponse(BaseModel):
     category_id: Optional[int] = None
     status: str
     created_at: datetime
-    updated_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# --- UNANSWERED QUESTIONS SCHEMA ---
+class UnansweredResponse(BaseModel):
+    id: int
+    question: str
+    user_id: Optional[int] = None
+    is_resolved: bool
+    created_at: datetime
 
     class Config:
         from_attributes = True
@@ -121,4 +133,4 @@ class AnalyticsResponse(BaseModel):
     total_knowledge: int
     active_knowledge: int
     unanswered_count: int
-    popular_questions: List[dict]
+    popular_questions: Optional[List[dict]] = []
